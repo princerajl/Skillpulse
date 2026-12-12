@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SkillType {
+  TECHNICAL
+  NON_TECHNICAL
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+// Maps onto the EXISTING "users" table (full_name / password_hash).
+// New profile columns are all optional, so existing rows stay valid.
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String   @map("full_name")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("user")
+  phone        String?
+  location     String?
+  headline     String?
+  bio          String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  education   Education?
+  skills      Skill[]
+  experiences Experience[]
+  projects    Project[]
+
+  @@map("users")
+}
+
+model Education {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique @map("user_id")
+  collegeName    String   @map("college_name")
+  degree         String
+  branch         String
+  studyYear      Int      @map("study_year")
+  graduationYear Int      @map("graduation_year")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("education")
+}
+
+model Skill {
+  id        Int         @id @default(autoincrement())
+  userId    Int         @map("user_id")
+  name      String
+  type      SkillType
+  level     SkillLevel?
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("skills")
+}
+
+model Experience {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  company     String
+  role        String
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  isCurrent   Boolean   @default(false) @map("is_current")
+  description String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("experiences")
+}
+
+model Project {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  name         String
+  description  String
+  technologies String[]
+  projectUrl   String?  @map("project_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("projects")
+}

@@ -7,6 +7,7 @@ const pool = require('./src/config/db');
 const authRoutes = require('./src/routes/authRoutes');
 const adminOpportunityRoutes = require('./src/routes/adminOpportunityRoutes');
 const { notFound, errorHandler } = require('./src/middleware/errorHandler');
+const profileRoutes = require('./src/profile/routes/profile.routes');
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing. Add it to backend/.env');
@@ -27,6 +28,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/v1/users', profileRoutes);
 app.use('/api/admin/opportunities', adminOpportunityRoutes);
 
 app.use(notFound);
